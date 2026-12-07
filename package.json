@@ -1,0 +1,60 @@
+{
+  "name": "toolmarshal",
+  "version": "0.1.0-beta.1",
+  "description": "Policy gateway for MCP tools: per-call allow/deny rules with argument constraints, human approvals bound to exact arguments, tool-definition change detection and a hash-chained audit trail.",
+  "type": "module",
+  "bin": {
+    "toolmarshal": "src/cli.js"
+  },
+  "main": "src/gateway.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "ui",
+    "demo",
+    "examples",
+    "docs",
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/",
+    "demo": "node demo/run-demo.mjs",
+    "start": "node src/cli.js serve"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "gateway",
+    "policy",
+    "ai-agents",
+    "approval",
+    "audit",
+    "security"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/velutinous/toolmarshal.git"
+  },
+  "homepage": "https://github.com/velutinous/toolmarshal#readme",
+  "bugs": {
+    "url": "https://github.com/velutinous/toolmarshal/issues"
+  },
+  "author": "velutinous",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "zod": "^4.6.7"
+  }
+}
