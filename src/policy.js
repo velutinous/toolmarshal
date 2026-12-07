@@ -280,7 +280,7 @@ export function evalConstraint(constraint, found) {
     if (!ok) return { result: false, why: `${op} ${JSON.stringify(expected)} not satisfied by ${JSON.stringify(v)?.slice(0, 80)}` };
   }
   if (unknown) return { result: 'unknown', why: reasons.join('; ') };
-  return { result: true, why: 'satisfied' };
+  return { result: true, why: `satisfies ${Object.entries(constraint).map(([op, e]) => `${op} ${JSON.stringify(e)}`).join(', ')}` };
 }
 
 function inScope(rule, { clientId, server, tool }) {

@@ -1,0 +1,56 @@
+{
+  "ranAt": "2026-12-07T02:32:45.788Z",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "name": "reference filesystem server connects through ToolMarshal",
+      "status": "pass",
+      "detail": "secure-filesystem-server 1.0.0, protocol 2025-11-25, 14 tools"
+    },
+    {
+      "name": "Inspector CLI: tools/list via ToolMarshal",
+      "status": "pass",
+      "detail": "5 tools visible: fs__read_text_file, fs__write_file, fs__list_directory, fs__get_file_info, fs__list_allowed_directories"
+    },
+    {
+      "name": "Inspector CLI: allowed read",
+      "status": "pass",
+      "detail": "\"hello from the reference filesystem server\\n\""
+    },
+    {
+      "name": "Inspector CLI: denied read of secret.txt (argument rule)",
+      "status": "pass",
+      "detail": "Tool 'fs__read_text_file' returned isError:true."
+    },
+    {
+      "name": "Inspector CLI: write needs approval",
+      "status": "pass",
+      "detail": "Tool 'fs__write_file' returned isError:true."
+    },
+    {
+      "name": "Inspector CLI: approved write succeeds on retry",
+      "status": "pass",
+      "detail": "Successfully wrote to /tmp/tm-interop-ZbNutm/workspace/new.txt"
+    },
+    {
+      "name": "Claude Code 2.1.337 (Claude Code): connects to ToolMarshal over Streamable HTTP",
+      "status": "pass",
+      "detail": "toolmarshal: http://127.0.0.1:42485/mcp (HTTP) - √ Connected"
+    },
+    {
+      "name": "Claude Code: identity comes from the token, not clientInfo",
+      "status": "info",
+      "detail": "open MCP sessions after health check: 1; decisions so far: 4"
+    },
+    {
+      "name": "stdio bridge: list, allowed call, denied call",
+      "status": "pass",
+      "detail": "5 tools; read ok=true; move denied=true"
+    },
+    {
+      "name": "audit chain after interop run",
+      "status": "pass",
+      "detail": "29 records"
+    }
+  ]
+}

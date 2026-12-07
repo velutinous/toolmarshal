@@ -64,6 +64,7 @@ const policy = {
     { id: 'status', effect: 'allow', servers: ['files'], tools: ['server_status', 'slow_task'] },
     { id: 'write-docs-approval', effect: 'approve', clients: ['agent'], servers: ['files'], tools: ['write_file'], args: { path: { pathWithin: '/docs' }, content: { maxLength: 5000 } }, approval: { approvers: ['operator'], uses: 1, grantTtlSeconds: 300 }, description: 'writes inside /docs need the operator\'s approval' },
     { id: 'notes', effect: 'allow', servers: ['notes'], tools: ['*'] },
+    { id: 'public-notes-approval', effect: 'approve', servers: ['notes'], tools: ['add_note'], args: { text: { glob: 'PUBLIC:*' } }, approval: { approvers: ['operator'] }, description: 'notes marked PUBLIC: need the operator\'s approval' },
   ],
   limits: [{ id: 'per-client', rate: { max: 60, windowSeconds: 60 }, concurrency: 3 }],
 };
@@ -169,6 +170,12 @@ console.log(`   decisions: ${JSON.stringify(counts)}`);
 const leak = (await admin('/api/audit?limit=500')).records.some((r) => JSON.stringify(r).includes(env.DEMO_FILES_API_KEY));
 console.log(`   configured API key present anywhere in the audit log: ${leak}`);
 
+if (SERVE) {
+  // leave something to look at: one call waiting for approval, some routine traffic
+  await call(agent, 'files__list_files', { dir: '/docs' });
+  await call(bot, 'notes__list_notes', {});
+  await call(agent, 'notes__add_note', { text: 'PUBLIC: ToolMarshal 0.1.0-beta.1 is out' });
+}
 await agent.close(); await bot.close(); await spoof.close();
 if (SERVE) {
   console.log(color('1', `\nDashboard: ${base}/ui/   admin token: ${tokens.operator}\n(the token is printed because this is a throwaway demo; Ctrl+C to stop)`));

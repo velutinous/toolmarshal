@@ -20,10 +20,10 @@ function h(tag, attrs = {}, ...children) {
 const pill = (v) => h('span', { class: `pill ${String(v).replace(/[^a-z0-9_-]/gi, '')}` }, String(v).replace(/_/g, ' '));
 const short = (fp) => (fp ? fp.replace('sha256:', '').slice(0, 12) : '—');
 const time = (iso) => (iso ? new Date(iso).toLocaleTimeString() : '');
-const dateTime = (iso) => (iso ? new Date(iso).toLocaleString() : '');
+const dateTime = (iso) => (iso ? new Date(iso).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '');
 const json = (v) => h('pre', { class: 'json' }, JSON.stringify(v, null, 2));
 const empty = (t) => h('div', { class: 'empty' }, t);
-function mount(sel, ...nodes) { const el = typeof sel === 'string' ? $(sel) : sel; el.replaceChildren(...nodes.flat()); return el; }
+function mount(sel, ...nodes) { const el = typeof sel === 'string' ? $(sel) : sel; el.replaceChildren(...nodes.flat(Infinity).filter((n) => n != null && n !== false)); return el; }
 
 function toast(msg, kind = '') {
   const t = $('#toast');
@@ -313,15 +313,15 @@ async function loadChanges() {
     const t = byTool.get(`${c.server}/${c.tool}`);
     const canTrust = c.status === 'needs-review' && t && t.currentFingerprint === c.after_fp && t.state === 'quarantined';
     return h('div', { class: 'card' },
-      h('div', { class: 'head', style: 'display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap' },
+      h('div', { class: 'card-head' },
         h('span', {}, h('strong', { class: 'mono' }, `${c.server}/${c.tool}`), ' ', pill(c.change), ' ', pill(c.status)),
         h('span', { class: 'muted small' }, dateTime(c.ts), c.reviewed_by ? ` · reviewed by ${c.reviewed_by}` : '')),
-      h('div', { class: 'muted', style: 'margin:6px 0' }, c.summary),
+      h('div', { class: 'muted my6' }, c.summary),
       c.diff.length ? h('div', { class: 'diff' }, c.diff.slice(0, 30).map((d) => h('div', {},
         h('div', { class: 'path' }, `${d.path}  (${d.change})`),
         'before' in d ? h('div', { class: 'before' }, '− ' + JSON.stringify(d.before, null, 1)) : null,
         'after' in d ? h('div', { class: 'after' }, '+ ' + JSON.stringify(d.after, null, 1)) : null))) : null,
-      h('div', { class: 'fp', style: 'margin-top:8px' }, `${short(c.before_fp)} → ${short(c.after_fp)}`),
+      h('div', { class: 'fp mt8' }, `${short(c.before_fp)} → ${short(c.after_fp)}`),
       canTrust ? h('div', { class: 'actions' },
         h('button', { class: 'btn ok', onclick: async () => {
           try { await api('/api/tools/trust', { server: c.server, tool: c.tool, fingerprint: c.after_fp }); toast('Definition accepted; the tool is available again', 'ok'); loadChanges(); } catch (e) { toast(e.message, 'bad'); }
@@ -408,11 +408,11 @@ $('#sim-form').addEventListener('submit', async (e) => {
   const label = { allow: 'Allowed', deny: 'Denied', approve: 'Needs human approval' }[r.decision] || r.decision;
   mount('#sim-result', h('div', { class: 'card' },
     h('div', { class: `verdict ${r.decision}` }, label), h('div', { class: 'muted' }, r.reason, r.ruleId ? ` · rule ${r.ruleId}` : ''),
-    h('div', { style: 'margin-top:12px' }, r.stages.map((s) => h('div', { class: `stage ${s.ok ? 'ok' : 'fail'}` },
+    h('div', { class: 'mt12' }, r.stages.map((s) => h('div', { class: `stage ${s.ok ? 'ok' : 'fail'}` },
       h('span', { class: 'ic' }, s.ok ? '✓' : '✕'), h('strong', {}, s.stage),
       h('div', {}, s.detail, s.precedence ? h('div', { class: 'muted small' }, `precedence: ${s.precedence}`) : null,
         s.trace ? h('div', { class: 'trace' }, s.trace.map((t) => h('div', {}, h('span', { class: t.matched ? 'm' : 'muted' }, t.matched ? 'MATCH ' : 'skip  '), h('span', { class: 'mono' }, `${t.effect} ${t.rule}`), h('span', { class: 'muted' }, ` — ${t.why}`)))) : null)))),
-    h('div', { class: 'muted small', style: 'margin-top:10px' }, `Evaluated against policy ${short(r.policyVersion)}${body.document ? ' (unsaved draft)' : ''}.`)));
+    h('div', { class: 'muted small mt8' }, `Evaluated against policy ${short(r.policyVersion)}${body.document ? ' (unsaved draft)' : ''}.`)));
 });
 
 // ---------------------------------------------------------------- audit
@@ -434,9 +434,9 @@ async function searchAudit() {
   const sel = $('#au-client');
   if (sel.options.length <= 1) o.clients.forEach((c) => sel.append(h('option', { value: c }, c)));
   const { records } = await api('/api/audit?' + auditQuery({ limit: 300 }));
-  mount('#au-results', records.length ? h('div', { class: 'card' }, h('div', { class: 'muted small', style: 'margin-bottom:8px' }, `${records.length} record(s), newest first${records.length === 300 ? ' (first 300; narrow the search or export)' : ''}`),
+  mount('#au-results', records.length ? h('div', { class: 'card' }, h('div', { class: 'muted small mb8' }, `${records.length} record(s), newest first${records.length === 300 ? ' (first 300; narrow the search or export)' : ''}`),
     h('table', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Time'), h('th', {}, 'Kind'), h('th', {}, 'Client'), h('th', {}, 'Tool'), h('th', {}, 'Result'), h('th', {}, 'Reason')),
-      records.map((r) => h('tr', { class: r.call_id ? 'click' : '', onclick: () => showCall(r.call_id) }, h('td', { class: 'mono muted' }, r.seq), h('td', { class: 'mono' }, dateTime(r.ts)), h('td', {}, r.kind), h('td', {}, r.client_id || ''), h('td', { class: 'mono' }, r.server ? `${r.server}/${r.tool || ''}` : ''), h('td', {}, r.decision || r.outcome ? pill(r.decision || r.outcome) : ''), h('td', { class: 'muted' }, (r.reason || '').slice(0, 200)))))) : empty('No matching records.'));
+      records.map((r) => h('tr', { class: r.call_id ? 'click' : '', onclick: () => showCall(r.call_id) }, h('td', { class: 'mono muted' }, r.seq), h('td', { class: 'mono' }, dateTime(r.ts)), h('td', {}, r.kind), h('td', { class: 'nw' }, r.client_id || ''), h('td', { class: 'mono' }, r.server ? `${r.server}/${r.tool || ''}` : ''), h('td', {}, r.decision || r.outcome ? pill(r.decision || r.outcome) : ''), h('td', { class: 'muted' }, (r.reason || '').slice(0, 200)))))) : empty('No matching records.'));
 }
 $('#audit-form').addEventListener('submit', (e) => { e.preventDefault(); searchAudit().catch((err) => toast(err.message, 'bad')); });
 $('#au-verify').addEventListener('click', async () => {
