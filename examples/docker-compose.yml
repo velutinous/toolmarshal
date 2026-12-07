@@ -1,0 +1,22 @@
+# ToolMarshal in a container. Put toolmarshal.config.json and policy.json in ./config.
+# The config must listen on 0.0.0.0 inside the container, with allowedHosts, e.g.
+#   "listen": { "host": "0.0.0.0", "port": 7410, "allowedHosts": ["127.0.0.1:7410", "localhost:7410"] },
+#   "dataDir": "/data", "policyFile": "/config/policy.json"
+services:
+  toolmarshal:
+    build: ..
+    image: toolmarshal:0.1.0-beta.1
+    command: ["serve", "-c", "/config/toolmarshal.config.json"]
+    ports:
+      - "127.0.0.1:7410:7410"   # publish on loopback only; put a TLS proxy in front for remote use
+    volumes:
+      - ./config:/config         # read-write so dashboard policy edits can be saved; add :ro to forbid that
+      - toolmarshal-data:/data
+    environment:
+      TOOLMARSHAL_AUDIT_KEY: ${TOOLMARSHAL_AUDIT_KEY:?set an audit key}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+volumes:
+  toolmarshal-data:

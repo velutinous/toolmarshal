@@ -109,7 +109,7 @@ try {
   const sessions = [...http.sessions.values()].length;
   record(`Claude Code ${v.trim()}: connects to ToolMarshal over Streamable HTTP`, /connected/i.test(line) && !/failed/i.test(line) ? 'pass' : 'fail', redacted);
   const audit = gw.store.searchAudit({ kind: 'decision', limit: 500 });
-  record('Claude Code: identity comes from the token, not clientInfo', 'info', `open MCP sessions after health check: ${sessions}; decisions so far: ${audit.length}`);
+  record('Claude Code: sessions and decisions recorded during the health check', 'info', `open MCP sessions after health check: ${sessions}; decisions so far: ${audit.length}`);
 } catch (e) {
   record('Claude Code CLI', e.code === 'ENOENT' ? 'skipped' : 'fail', e.code === 'ENOENT' ? 'claude CLI not installed' : String(e.stderr || e.message).replaceAll(tokens.agent, '<token>').slice(0, 300));
 }

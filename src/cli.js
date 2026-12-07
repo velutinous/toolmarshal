@@ -146,7 +146,7 @@ function init(dir) {
     admins: { admin: { tokenHash: hashToken(admin), description: 'dashboard / approvals' } },
     servers: {
       files: {
-        transport: 'stdio', command: 'npx', args: ['-y', '@modelcontextprotocol/server-filesystem', './workspace'],
+        transport: 'stdio', command: 'npx', args: ['-y', '@modelcontextprotocol/server-filesystem@2.4.2', './workspace'],
         description: 'reference filesystem server limited to ./workspace',
       },
     },

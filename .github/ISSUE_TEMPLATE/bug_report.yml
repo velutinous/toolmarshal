@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not report security vulnerabilities here. See SECURITY.md.
+        Remove tokens, credentials and private data from anything you paste.
+  - type: input
+    id: version
+    attributes:
+      label: ToolMarshal version
+      placeholder: "toolmarshal --version"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Node.js version and OS
+      placeholder: "node --version; e.g. v22.13.0 on Ubuntu 24.04"
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: MCP client and upstream server(s)
+      placeholder: "e.g. Claude Code 2.1 over HTTP; @modelcontextprotocol/server-filesystem 2.4.2 over stdio"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: A minimal policy and config (with tokens removed) helps most. `toolmarshal simulate` output is useful for decision bugs.
+      render: shell

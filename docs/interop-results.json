@@ -38,7 +38,7 @@
       "detail": "toolmarshal: http://127.0.0.1:42485/mcp (HTTP) - √ Connected"
     },
     {
-      "name": "Claude Code: identity comes from the token, not clientInfo",
+      "name": "Claude Code: sessions and decisions recorded during the health check",
       "status": "info",
       "detail": "open MCP sessions after health check: 1; decisions so far: 4"
     },

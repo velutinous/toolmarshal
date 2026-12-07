@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <title>ToolMarshal</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="static-demo.css">
+  <script type="module" src="static-api.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div id="login" class="login hidden">
+    <form id="login-form" class="login-card">
+      <div class="brand big"><img src="favicon.svg" alt=""><span>ToolMarshal</span></div>
+      <p class="muted">Policy gateway for MCP tools. Sign in with an <strong>admin token</strong> from your configuration.</p>
+      <label for="token">Admin token</label>
+      <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="tm_…" required>
+      <button type="submit" class="btn primary">Sign in</button>
+      <p id="login-error" class="error-text" role="alert"></p>
+      <p class="muted small">The token stays in this browser tab (sessionStorage) and is sent only to this gateway.</p>
+    </form>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><img src="favicon.svg" alt=""><span>ToolMarshal</span></div>
+      <nav id="nav">
+        <a href="#overview" data-view="overview">Overview</a>
+        <a href="#approvals" data-view="approvals">Approvals <span id="badge-approvals" class="badge hidden">0</span></a>
+        <a href="#decisions" data-view="decisions">Live decisions</a>
+        <a href="#tools" data-view="tools">Servers &amp; tools <span id="badge-quarantine" class="badge warn hidden">0</span></a>
+        <a href="#changes" data-view="changes">Definition changes</a>
+        <a href="#policy" data-view="policy">Policy</a>
+        <a href="#simulate" data-view="simulate">Simulator</a>
+        <a href="#audit" data-view="audit">Audit</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div id="conn" class="conn"><span class="dot"></span><span id="conn-text">connecting…</span></div>
+        <div class="muted small" id="whoami"></div>
+        <button id="logout" class="btn ghost small">Sign out</button>
+      </div>
+    </aside>
+    <main id="main">
+      <div id="toast" class="toast hidden" role="status"></div>
+
+      <section data-panel="overview" class="panel">
+        <header class="panel-head"><h1>Overview</h1><p class="muted" id="ov-sub"></p></header>
+        <div id="ov-alerts"></div>
+        <div class="stats" id="ov-stats"></div>
+        <div class="grid2">
+          <div class="card"><h2>Upstream servers</h2><div id="ov-upstreams"></div></div>
+          <div class="card"><h2>Connected clients</h2><div id="ov-sessions"></div></div>
+        </div>
+        <div class="card"><h2>Latest decisions</h2><div id="ov-decisions"></div></div>
+      </section>
+
+      <section data-panel="approvals" class="panel">
+        <header class="panel-head"><h1>Approvals</h1><p class="muted">Each approval covers one exact call: this client, server, tool, these arguments, this policy version and this tool definition.</p></header>
+        <div id="ap-pending"></div>
+        <div class="card"><h2>Active and recent grants</h2><div id="ap-grants"></div></div>
+        <div class="card"><h2>Recently resolved requests</h2><div id="ap-recent"></div></div>
+      </section>
+
+      <section data-panel="decisions" class="panel">
+        <header class="panel-head"><h1>Live decisions</h1><p class="muted">Streams every decision and outcome as it happens.</p></header>
+        <div class="toolbar">
+          <select id="dec-filter" aria-label="Filter decisions">
+            <option value="">All decisions</option><option value="allow">Allowed</option><option value="deny">Denied</option><option value="pending_approval">Waiting for approval</option>
+          </select>
+          <button id="dec-pause" class="btn ghost small">Pause</button>
+        </div>
+        <div id="dec-list" class="feed"></div>
+      </section>
+
+      <section data-panel="tools" class="panel">
+        <header class="panel-head"><h1>Servers &amp; tools</h1><p class="muted">Every tool ToolMarshal has seen, its fingerprint and whether the current definition is trusted.</p></header>
+        <div id="tools-upstreams" class="cards-row"></div>
+        <div class="toolbar"><input id="tools-q" type="search" placeholder="Filter tools…" aria-label="Filter tools"></div>
+        <div id="tools-list"></div>
+      </section>
+
+      <section data-panel="changes" class="panel">
+        <header class="panel-head"><h1>Definition changes</h1><p class="muted">Additions, changes and removals of tool definitions, with structural diffs. An unchanged definition does not prove the server's behaviour is unchanged.</p></header>
+        <div id="changes-list"></div>
+      </section>
+
+      <section data-panel="policy" class="panel">
+        <header class="panel-head"><h1>Policy</h1><p class="muted" id="pol-sub"></p></header>
+        <div id="pol-error"></div>
+        <div class="grid-policy">
+          <div class="card editor-card">
+            <div class="toolbar">
+              <button id="pol-validate" class="btn">Validate</button>
+              <button id="pol-save" class="btn primary">Save &amp; apply</button>
+              <button id="pol-reset" class="btn ghost">Discard edits</button>
+              <span id="pol-status" class="muted small"></span>
+            </div>
+            <textarea id="pol-editor" spellcheck="false" aria-label="Policy JSON"></textarea>
+            <div id="pol-errors"></div>
+          </div>
+          <div class="card">
+            <h2>Summary</h2>
+            <div id="pol-summary"></div>
+            <h2>Versions</h2>
+            <div id="pol-versions"></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-panel="simulate" class="panel">
+        <header class="panel-head"><h1>Policy simulator</h1><p class="muted">Explains how a call would be decided, stage by stage. Nothing is executed, no limits or approvals are used.</p></header>
+        <form id="sim-form" class="card sim-form">
+          <div class="row">
+            <label>Client<select id="sim-client"></select></label>
+            <label>Server<select id="sim-server"></select></label>
+            <label>Tool<select id="sim-tool"></select></label>
+          </div>
+          <label>Arguments (JSON)<textarea id="sim-args" rows="5" spellcheck="false">{}</textarea></label>
+          <label class="check"><input type="checkbox" id="sim-draft"> Use the unsaved policy from the Policy editor</label>
+          <div class="toolbar"><button class="btn primary" type="submit">Simulate</button></div>
+        </form>
+        <div id="sim-result"></div>
+      </section>
+
+      <section data-panel="audit" class="panel">
+        <header class="panel-head"><h1>Audit</h1><p class="muted">Append-only, hash-chained log. Tamper-evident for anyone who verifies the chain, not tamper-proof against an administrator.</p></header>
+        <form id="audit-form" class="card audit-form">
+          <div class="row">
+            <label>Search<input id="au-q" type="search" placeholder="reason, arguments, rule…"></label>
+            <label>Kind<select id="au-kind"><option value="">any</option><option>decision</option><option>outcome</option><option>approval</option><option>tool_change</option><option>policy</option><option>upstream</option><option>system</option></select></label>
+            <label>Client<select id="au-client"><option value="">any</option></select></label>
+            <label>Decision<select id="au-decision"><option value="">any</option><option>allow</option><option>deny</option><option>pending_approval</option><option>approved</option><option>denied</option></select></label>
+          </div>
+          <div class="row">
+            <label>From<input id="au-since" type="datetime-local"></label>
+            <label>To<input id="au-until" type="datetime-local"></label>
+            <div class="toolbar end">
+              <button class="btn primary" type="submit">Search</button>
+              <button class="btn" type="button" id="au-verify">Verify chain</button>
+              <div class="split">
+                <button class="btn" type="button" data-export="md">Export .md</button>
+                <button class="btn" type="button" data-export="csv">.csv</button>
+                <button class="btn" type="button" data-export="json">.json</button>
+              </div>
+            </div>
+          </div>
+        </form>
+        <div id="au-verify-result"></div>
+        <div id="au-results"></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="dlg" class="dlg"><div id="dlg-body"></div><form method="dialog" class="toolbar end"><button class="btn">Close</button></form></dialog>
+</body>
+</html>

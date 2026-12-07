@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <title>ToolMarshal: a policy gateway for MCP tools</title>
+  <meta name="description" content="Open-source policy gateway for MCP tools: argument-level allow, deny and approve rules, approvals bound to the exact call, tool-definition change detection and a tamper-evident audit trail.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28"> ToolMarshal</a>
+  <nav><a href="demo/">Live demo</a><a href="https://github.com/velutinous/toolmarshal">GitHub</a><a href="https://github.com/velutinous/toolmarshal/releases">Download</a></nav>
+</header>
+
+<main>
+<section class="wrap hero">
+  <p class="tag">Open source · Apache-2.0 · beta 0.1.0-beta.1</p>
+  <h1>Decide what your agent may do, one tool call at a time.</h1>
+  <p class="lead">ToolMarshal sits between your MCP client and your MCP servers. It allows, denies or holds each call for a human, based on who is calling, which tool, and <em>the arguments</em>. Approvals cover only the exact call that was reviewed. A tool whose definition changes is quarantined until someone looks at the diff. Everything lands in a hash-chained audit log.</p>
+  <p class="cta"><a class="btn" href="demo/">Open the dashboard demo</a> <a class="btn ghost" href="https://github.com/velutinous/toolmarshal#quick-start">Install</a></p>
+  <p class="note">The dashboard demo is a static page: the real dashboard running on data recorded from the project's demo on {{RECORDED}}. No gateway runs on this site. To run the real thing, install it locally in a minute.</p>
+</section>
+
+<section class="wrap">
+  <video class="video" src="media/dashboard-demo.mp4" controls muted playsinline preload="metadata" aria-label="A 25-second walkthrough of the dashboard demo: approving a pending call, reviewing a changed tool definition, simulating a path-traversal attempt and verifying the audit chain"></video>
+  <p class="note">25 seconds, no sound: approve a held call, review a tool definition that changed, simulate a path-traversal attempt, verify the audit chain.</p>
+</section>
+
+<section class="wrap grid">
+  <div><h3>Argument-level rules</h3><p>"Read files, but only under <code>/docs</code>." "Write anything, but a human looks first." Globs, patterns, ranges, enums and a path-containment check. Deny always beats approve, which beats allow.</p></div>
+  <div><h3>Approvals bound to the call</h3><p>An approval covers one client, tool, set of arguments, policy version and tool definition. Single-use by default. A replay or a changed argument needs a new approval.</p></div>
+  <div><h3>Definition change detection</h3><p>Every tool definition is fingerprinted. If a server changes a description or schema, the tool is hidden and blocked until an admin reviews the diff.</p></div>
+  <div><h3>Tamper-evident audit</h3><p>Every decision and outcome is recorded in a SHA-256 hash chain, optionally HMAC-keyed, with a verifier and redacted JSON, CSV and Markdown exports.</p></div>
+</section>
+
+<section class="wrap shots">
+  <figure><a href="demo/#approvals"><img src="img/approvals.png" alt="Approvals view: a pending write with its exact arguments and binding" loading="lazy"></a><figcaption>A write waiting for approval, with the exact arguments it is bound to.</figcaption></figure>
+  <figure><a href="demo/#changes"><img src="img/changes.png" alt="Changes view: a tool description that changed, shown as a diff" loading="lazy"></a><figcaption>A tool definition changed upstream. It stays quarantined until reviewed.</figcaption></figure>
+  <figure><a href="demo/#simulate"><img src="img/simulate.png" alt="Simulator: every decision stage and rule verdict" loading="lazy"></a><figcaption>The simulator explains every stage of a decision.</figcaption></figure>
+  <figure><a href="demo/"><img src="img/overview.png" alt="Overview: servers, decisions and pending approvals" loading="lazy"></a><figcaption>Servers, tools, live decisions and pending approvals.</figcaption></figure>
+</section>
+
+<section class="wrap">
+  <h2>The demo, as it ran</h2>
+  <p>This is the output of <code>npm run demo</code>: a real MCP client talks to two demo servers through ToolMarshal. Nothing here is mocked except the demo servers themselves. Ports, paths and approval ids are replaced with placeholders.</p>
+  <pre class="term">{{TRANSCRIPT}}</pre>
+</section>
+
+<section class="wrap">
+  <h2>Try it on your machine</h2>
+  <pre class="term">npm install -g https://github.com/velutinous/toolmarshal/releases/download/v0.1.0-beta.1/toolmarshal-0.1.0-beta.1.tgz
+toolmarshal init my-gateway &amp;&amp; cd my-gateway &amp;&amp; toolmarshal serve
+# dashboard: http://127.0.0.1:7410/ui/   MCP endpoint: http://127.0.0.1:7410/mcp</pre>
+  <p>Needs Node.js 22.13 or newer. Works with MCP clients that speak Streamable HTTP, and with stdio-only clients through the included bridge. See the <a href="https://github.com/velutinous/toolmarshal/blob/main/docs/INTEGRATION.md">integration guide</a> for what has been tested.</p>
+</section>
+
+<section class="wrap limits">
+  <h2>Know the limits</h2>
+  <ul>
+    <li>ToolMarshal only controls calls that pass through it. It is not a sandbox.</li>
+    <li>An unchanged tool definition does not prove unchanged behaviour.</li>
+    <li>The audit log is tamper-evident, not tamper-proof.</li>
+    <li>Beta: single instance, tools only, MCP protocol up to 2025-11-25, no external security review yet.</li>
+  </ul>
+  <p>Read the <a href="https://github.com/velutinous/toolmarshal/blob/main/docs/THREAT_MODEL.md">threat model</a> before relying on it.</p>
+</section>
+</main>
+
+<footer class="wrap foot">ToolMarshal is open source under the Apache License 2.0. <a href="https://github.com/velutinous/toolmarshal">Source on GitHub</a>.</footer>
+</body>
+</html>

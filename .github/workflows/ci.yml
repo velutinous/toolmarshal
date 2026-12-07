@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Node ${{ matrix.node }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: ['22', '24']
+        include:
+          - os: macos-latest
+            node: '22'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: CLI smoke test
+        run: |
+          node src/cli.js --version
+          node src/cli.js init "$RUNNER_TEMP/gw"
+          node src/cli.js validate -c "$RUNNER_TEMP/gw/toolmarshal.config.json"
+      - run: npm audit --omit=dev --audit-level=high
+
+  interop:
+    name: Interop (reference server and Inspector CLI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Run interop checks (Claude Code is skipped when not installed)
+        run: node test/interop/run.mjs > interop-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interop-results
+          path: interop-results.json
+
+  package:
+    name: Package and container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: npm pack and clean install
+        run: |
+          npm pack
+          mkdir "$RUNNER_TEMP/install" && cd "$RUNNER_TEMP/install"
+          npm init -y >/dev/null
+          npm install "$GITHUB_WORKSPACE"/toolmarshal-*.tgz
+          npx toolmarshal --version
+          npx toolmarshal init gw && npx toolmarshal validate -c gw/toolmarshal.config.json
+      - name: Static demo builds from the current sources
+        run: npm ci && node scripts/build-pages.mjs && test -s site/demo/fixtures.json
+      - name: Build container image
+        run: docker build -t toolmarshal:ci .
+      - name: Container smoke test
+        run: |
+          docker run --rm toolmarshal:ci --version
+          mkdir -p "$RUNNER_TEMP/cfg"
+          node src/cli.js init "$RUNNER_TEMP/cfg"
+          cd "$RUNNER_TEMP/cfg"
+          node -e '
+            const fs=require("fs");const c=JSON.parse(fs.readFileSync("toolmarshal.config.json"));
+            c.listen={host:"0.0.0.0",port:7410,allowedHosts:["127.0.0.1:7410"]};c.dataDir="/data";
+            c.servers.files.args=["-y","@modelcontextprotocol/server-filesystem@2.4.2","/tmp"];
+            fs.writeFileSync("toolmarshal.config.json",JSON.stringify(c));'
+          chmod -R a+r .
+          docker run -d --name tm -p 127.0.0.1:7410:7410 -v "$PWD:/config:ro" --tmpfs /data:uid=1000 toolmarshal:ci
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:7410/healthz && break; sleep 2; done
+          curl -fsS http://127.0.0.1:7410/healthz
+          docker logs tm
+          docker rm -f tm

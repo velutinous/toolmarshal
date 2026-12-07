@@ -15,7 +15,6 @@
     "ui",
     "demo",
     "examples",
-    "docs",
     "LICENSE",
     "NOTICE",
     "THIRD_PARTY_NOTICES.md",
@@ -27,9 +26,12 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "test": "node --test --test-concurrency=1 test/",
+    "test": "node --test --test-concurrency=1 'test/*.test.js'",
     "demo": "node demo/run-demo.mjs",
-    "start": "node src/cli.js serve"
+    "start": "node src/cli.js serve",
+    "notices": "node scripts/third-party-notices.mjs > THIRD_PARTY_NOTICES.md",
+    "interop": "node test/interop/run.mjs",
+    "pages": "node scripts/build-pages.mjs"
   },
   "keywords": [
     "mcp",

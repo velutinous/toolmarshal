@@ -1,0 +1,46 @@
+{
+  "policyFormat": 1,
+  "name": "example-team",
+  "description": "Reads inside the workspace are free, writes need a lead, secrets and deletes are off limits.",
+  "default": "deny",
+  "hideDeniedTools": true,
+  "toolChanges": { "onNew": "trust", "onChange": "quarantine" },
+  "approvals": { "requestTtlSeconds": 900, "holdSeconds": 30, "grantUses": 1, "grantTtlSeconds": 300 },
+  "rules": [
+    {
+      "id": "no-secret-files", "effect": "deny", "servers": ["files"], "tools": ["*"],
+      "args": { "path": { "pattern": ".*(\\.env|\\.pem|id_rsa|secret).*" } },
+      "description": "never touch credential files"
+    },
+    {
+      "id": "no-moves-or-deletes", "effect": "deny", "servers": ["files"], "tools": ["move_file"],
+      "description": "renames are not reviewable after the fact"
+    },
+    {
+      "id": "workspace-reads", "effect": "allow", "servers": ["files"],
+      "tools": ["read_text_file", "read_multiple_files", "list_directory", "directory_tree", "search_files", "get_file_info", "list_allowed_directories"],
+      "description": "reading is allowed"
+    },
+    {
+      "id": "workspace-writes", "effect": "approve", "clients": ["agent"], "servers": ["files"],
+      "tools": ["write_file", "edit_file", "create_directory"],
+      "args": { "content": { "maxLength": 200000 } },
+      "approval": { "approvers": ["lead-*"], "uses": 1, "grantTtlSeconds": 120 },
+      "description": "a lead reviews every write by the agent"
+    },
+    {
+      "id": "tickets-read", "effect": "allow", "servers": ["tickets"], "tools": ["list_*", "get_*", "search_*"]
+    },
+    {
+      "id": "tickets-comment", "effect": "allow", "clients": ["agent"], "servers": ["tickets"], "tools": ["add_comment"],
+      "args": { "body": { "maxLength": 4000 } }
+    },
+    {
+      "id": "tickets-close-needs-approval", "effect": "approve", "clients": ["agent"], "servers": ["tickets"], "tools": ["close_ticket", "update_ticket"]
+    }
+  ],
+  "limits": [
+    { "id": "per-client-rate", "per": "client", "rate": { "max": 120, "windowSeconds": 60 }, "concurrency": 4 },
+    { "id": "ticket-writes", "per": "global", "servers": ["tickets"], "tools": ["add_comment", "close_ticket", "update_ticket"], "rate": { "max": 30, "windowSeconds": 3600 } }
+  ]
+}
