@@ -1,0 +1,42 @@
+name: Release assets
+
+# When a release is published, build the npm package from the tagged source, test it,
+# and attach it to the release with SHA-256 checksums.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Check the tag matches package.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test "v$(node -p "require('./package.json').version")" = "$TAG"
+      - name: Pack and test a clean install
+        run: |
+          npm pack
+          mkdir "$RUNNER_TEMP/install" && cd "$RUNNER_TEMP/install"
+          npm init -y >/dev/null
+          npm install "$GITHUB_WORKSPACE"/toolmarshal-*.tgz
+          npx toolmarshal --version
+          npx toolmarshal init gw && npx toolmarshal validate -c gw/toolmarshal.config.json
+      - name: Checksums
+        run: sha256sum toolmarshal-*.tgz > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" toolmarshal-*.tgz SHA256SUMS.txt --clobber

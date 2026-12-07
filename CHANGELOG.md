@@ -21,6 +21,7 @@ First public beta.
 - Dashboard: overview, approvals, live decisions, tools, changes, policy editor, simulator, audit search and exports.
 - CLI: `init`, `serve`, `validate`, `simulate`, `token`, `audit verify`, `audit export`, `bridge`.
 - Demo with two demo upstreams; interop script for the MCP Inspector CLI, Claude Code and the official filesystem server.
+- Static dashboard demo on GitHub Pages, release workflow that builds and checksums the package.
 - Dockerfile, CI on Node 22 and 24, examples, threat model, protocol support matrix, integration guide.
 
 ### Known limitations

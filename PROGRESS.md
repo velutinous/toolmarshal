@@ -29,6 +29,7 @@ Publish ToolMarshal 0.1.0-beta.1 as a public beta in github.com/velutinous/toolm
 | 2026-12-07 | Upstream commands only from the config file | MCP security guidance on proxies that spawn stdio servers |
 | 2026-12-07 | Apache-2.0 | Patent grant; common for security infrastructure |
 | 2026-12-07 | Not published to the npm registry | A new external account commitment; the release tarball installs with `npm install -g <url>` |
+| 2026-12-07 | Release assets are built by a GitHub workflow from the tagged source | Reproducible from the tag, tested before upload, no hand-built files |
 | 2026-12-07 | Static Pages demo answers the dashboard's API from a recording and runs the real policy engine in the browser | A visitor can try the dashboard without a server, and the page says plainly that no gateway runs there |
 
 ## Test results (2026-12-07, Node 22.23.5, Linux)
@@ -40,16 +41,18 @@ Publish ToolMarshal 0.1.0-beta.1 as a public beta in github.com/velutinous/toolm
 - Docker: image built from the Dockerfile (dependencies copied in locally, because this build machine's network blocks the npm registry inside Docker; CI runs the real `npm ci` build), container starts, `/healthz` answers, runs as user `node`.
 - Static demo: loaded under a sub-path in Chromium with no console errors; approve, change review, simulator, audit search and verify work.
 
+- GitHub CI run 1 on main (2026-12-07): all five jobs passed (tests on Node 22 and 24 on Ubuntu and Node 22 on macOS, 71 of 71; interop; package and container build).
+- GitHub Pages: https://velutinous.github.io/toolmarshal/ deployed by the Pages workflow and opened in Chrome.
+
 ## Not done / unverified
 
-- CI on GitHub has not run yet (first run happens on publication).
 - Clients other than Inspector CLI, Claude Code (health check) and the SDK client are untested.
 - No external security review.
 
 ## Blockers
 
-- Publishing goes through Chrome on the maintainer's computer (project rule: no API or git push for publishing). It needs that computer awake and Chrome signed in as velutinous.
+None.
 
 ## Next concrete action
 
-Create velutinous/toolmarshal through Chrome, upload the source tree, set Pages to "GitHub Actions", check CI, then create release v0.1.0-beta.1 with `toolmarshal-0.1.0-beta.1.tgz` and `SHA256SUMS.txt`.
+Publish release v0.1.0-beta.1 (the release workflow tests the tagged source, then attaches the package and `SHA256SUMS.txt`), then collect interop reports for more MCP clients.
