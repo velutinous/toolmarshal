@@ -2,10 +2,11 @@
 
 ## Current objective
 
-Publish ToolMarshal 0.1.0-beta.1 as a public beta in github.com/velutinous/toolmarshal, with CI passing, a GitHub release with tested artifacts and checksums, and the static demo on GitHub Pages.
+0.1.0-beta.1 is published (2026-12-09). Now: collect feedback and interop reports for more MCP clients.
 
 ## Done
 
+- Published 2026-12-09: [release v0.1.0-beta.1](https://github.com/velutinous/toolmarshal/releases/tag/v0.1.0-beta.1) (pre-release). The "Release assets" workflow passed and attached `toolmarshal-0.1.0-beta.1.tgz` and `SHA256SUMS.txt`; the downloaded package matches its checksum. CI and the Pages demo pass on main.
 - Research: MCP 2025-11-25 and 2026-07-28 spec and security guidance, official SDKs, six gateways and scanners, user complaints. Sources in [docs/RESEARCH.md](docs/RESEARCH.md).
 - Name check and decision (ToolMarshal; "toolgate" is taken on npm and GitHub).
 - Gateway: Streamable HTTP endpoint, stdio bridge, stdio and HTTP upstreams, per-client upstream credentials.
@@ -55,4 +56,4 @@ None.
 
 ## Next concrete action
 
-Publish release v0.1.0-beta.1 (the release workflow tests the tagged source, then attaches the package and `SHA256SUMS.txt`), then collect interop reports for more MCP clients.
+Collect interop reports for more MCP clients. Nothing is running in the background.
